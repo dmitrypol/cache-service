@@ -1,0 +1,32 @@
+logger:
+  enable: true
+  level: info
+  format: compact
+server:
+  binding: 127.0.0.1
+  port: 5150
+  host: http://localhost
+database:
+  uri: "{{ get_env(name='CACHE_DATABASE_URL', default='sqlite://data/cache-service.sqlite?mode=rwc') }}"
+  enable_logging: false
+  min_connections: 1
+  max_connections: 4
+  connect_timeout: 10
+  idle_timeout: 60
+  auto_migrate: true
+queue:
+  kind: Sqlite
+  uri: "{{ get_env(name='CACHE_DATABASE_URL', default='sqlite://data/cache-service.sqlite?mode=rwc') }}"
+  max_connections: 4
+  num_workers: 1
+  poll_interval_sec: 1
+workers:
+  mode: BackgroundQueue
+scheduler:
+  jobs:
+    garbage_collection:
+      run: garbage_collection
+      schedule: "0 */5 * * * *"
+settings:
+  garbage_collection:
+    retention_seconds: 300

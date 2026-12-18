@@ -2,7 +2,7 @@
 
 For the Rust cache control plane, we recommend the singular MVC controller name
 `ClusterController` and the plural collection path `/api/clusters`.
-Get, Update and Delete require `clusterId` in the path.
+Get, Update and Delete require `cluster_id` in the path.
 
 ## Routes
 
@@ -11,9 +11,9 @@ The routes are confirmed. Request bodies, response views and status codes are pr
 | Operation | Method | Path | Body | Success |
 | --- | --- | --- | --- | --- |
 | Create | POST | /api/clusters | Create request | 201 `Cluster` |
-| Get | GET | /api/clusters/{clusterId} | None | 200 `Cluster` |
-| Update | PATCH | /api/clusters/{clusterId} | Partial update | 200 `Cluster` |
-| Delete | DELETE | /api/clusters/{clusterId} | None | 204 No Content |
+| Get | GET | /api/clusters/{cluster_id} | None | 200 `Cluster` |
+| Update | PATCH | /api/clusters/{cluster_id} | Partial update | 200 `Cluster` |
+| Delete | DELETE | /api/clusters/{cluster_id} | None | 204 No Content |
 | List | GET | /api/clusters | None | 200 `ClusterSummary[]` |
 
 ## Proposed requests and responses
@@ -24,7 +24,7 @@ to the POST body or, for PATCH, to the cluster after merging the changes with it
 The shared [lifecycle state machine](../core/cluster.md#cluster-lifecycle-state-machine)
 governs Create, Update and Delete. The API enqueues the [background job](../worker/cluster.md)
 only after saving the cluster and returns success after enqueueing.
-Clients can poll `GET /api/clusters/{clusterId}` for progress.
+Clients can poll `GET /api/clusters/{cluster_id}` for progress.
 
 ### POST /api/clusters
 
@@ -32,12 +32,12 @@ This example creates three shards with two nodes each, for six nodes in total.
 
 ```json
 {
-  "displayName": "cluster1",
-  "softwareVersion": "Valkey 8.1",
-  "nodeMemoryInGBs": 16,
-  "clusterMode": "sharded",
-  "nodeCount": 2,
-  "shardCount": 3
+  "display_name": "cluster1",
+  "software_version": "Valkey 8.1",
+  "node_memory_in_gbs": 16,
+  "cluster_mode": "sharded",
+  "node_count": 2,
+  "shard_count": 3
 }
 ```
 
@@ -45,32 +45,34 @@ The service returns 201 with the full `Cluster` view.
 
 ```json
 {
-  "clusterId": "cl_42",
-  "lifecycleState": "CREATING",
-  "lifecycleDetails": "Provisioning cluster nodes.",
-  "timeCreated": "2026-12-18T14:30:00Z",
-  "timeUpdated": "2026-12-18T14:30:00Z",
-  "displayName": "cluster1",
-  "softwareVersion": "Valkey 8.1",
-  "nodeMemoryInGBs": 16,
-  "clusterMode": "sharded",
-  "nodeCount": 2,
-  "shardCount": 3
+  "cluster_id": "cl_42",
+  "lifecycle_state": "CREATING",
+  "time_created": "2026-12-18T14:30:00Z",
+  "time_updated": "2026-12-18T14:30:00Z",
+  "display_name": "cluster1",
+  "software_version": "Valkey 8.1",
+  "node_memory_in_gbs": 16,
+  "cluster_mode": "sharded",
+  "node_count": 2,
+  "shard_count": 3
 }
 ```
 
-### PATCH /api/clusters/{clusterId}
+### PATCH /api/clusters/{cluster_id}
+
+If no supplied settings differ from the stored values, PATCH returns the current `Cluster`
+without a database write or background job. The lifecycle check still applies.
 
 Once the example cluster is active, a client can rename it. Omitted fields retain their values.
 For example,
-`{"displayName": "cluster1-v2"}` keeps the existing `shardCount` of 3.
+`{"display_name": "cluster1-v2"}` keeps the existing `shard_count` of 3.
 
 Once the API saves this rename, Get and List both show `cluster1-v2` with `UPDATING` while the
 update is pending.
 
-If the requested `clusterMode` differs from the stored mode, the service returns HTTP 400 with
-`clusterMode cannot be changed after creation.` The service rejects the entire request.
-For example, sending `{"clusterMode": "non-sharded", "displayName": "cluster1-v2"}` to the
+If the requested `cluster_mode` differs from the stored mode, the service returns HTTP 400 with
+`cluster_mode cannot be changed after creation.` The service rejects the entire request.
+For example, sending `{"cluster_mode": "nonsharded", "display_name": "cluster1-v2"}` to the
 sharded cluster above leaves both its mode and its name unchanged.
 
 ### GET /api/clusters
@@ -81,39 +83,39 @@ objects, or `[]` when empty. The following response shows the cluster from the C
 ```json
 [
   {
-    "clusterId": "cl_42",
-    "displayName": "cluster1",
-    "lifecycleState": "CREATING",
-    "softwareVersion": "Valkey 8.1",
-    "clusterMode": "sharded",
-    "nodeCount": 2,
-    "shardCount": 3,
-    "nodeMemoryInGBs": 16
+    "cluster_id": "cl_42",
+    "display_name": "cluster1",
+    "lifecycle_state": "CREATING",
+    "software_version": "Valkey 8.1",
+    "cluster_mode": "sharded",
+    "node_count": 2,
+    "shard_count": 3,
+    "node_memory_in_gbs": 16
   }
 ]
 ```
 
 ### Get, Update and Delete responses
 
-Use `GET /api/clusters/{clusterId}` to retrieve full details for a specific cluster.
+Use `GET /api/clusters/{cluster_id}` to retrieve full details for a specific cluster.
 Get and Update return HTTP 200 with the full `Cluster` view shown in the Create response (HTTP 201).
 Delete returns HTTP 204 with no response body.
 
 ### Errors
 
-Get, Update and Delete return 404 for an unknown `clusterId`.
+Get, Update and Delete return 404 for an unknown `cluster_id`.
 
 Update and Delete return HTTP 409 Conflict when an existing cluster is in any state other
-than `ACTIVE`. The response includes the current `lifecycleState`. For example, a Delete
+than `ACTIVE`. The response includes the current `lifecycle_state`. For example, a Delete
 request during an update returns the following body.
 
 ```json
 {
   "message": "Cannot delete the cluster while an update is in progress.",
-  "lifecycleState": "UPDATING"
+  "lifecycle_state": "UPDATING"
 }
 ```
 
-Invalid input returns HTTP 400 without saving changes. For example, omitting `shardCount`
+Invalid input returns HTTP 400 without saving changes. For example, omitting `shard_count`
 from the sharded POST example above returns HTTP 400 with the message
-`shardCount is required when clusterMode is "sharded".`
+`shard_count is required when cluster_mode is "sharded".`

@@ -43,6 +43,12 @@ pub(crate) struct Cluster {
     time_updated: String,
 }
 
+impl Cluster {
+    pub(crate) fn lifecycle_state(&self) -> LifecycleState {
+        self.summary.lifecycle_state
+    }
+}
+
 impl From<Model> for Cluster {
     fn from(model: Model) -> Self {
         Self {

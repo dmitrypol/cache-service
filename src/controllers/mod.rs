@@ -1,13 +1,17 @@
 pub(crate) mod cluster;
+mod console;
 
 use axum::{
-    Json,
+    Json, Router,
     extract::rejection::JsonRejection,
     http::StatusCode,
     response::{IntoResponse, Response},
 };
+use loco_rs::app::AppContext;
 use serde::Serialize;
 use utoipa::ToSchema;
+
+use console::Console;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub(crate) struct ErrorBody<State> {
@@ -66,4 +70,15 @@ impl<State> ApiError<State> {
             },
         )
     }
+}
+
+pub(crate) fn routes() -> loco_rs::Result<Router<AppContext>> {
+    let consoles = console::mount(
+        cluster::console_routes(Console::Public),
+        cluster::console_routes(Console::Internal),
+    )?;
+    Ok(Router::new()
+        .nest("/api", cluster::public_routes())
+        .nest("/internal-api", cluster::internal_routes())
+        .merge(consoles))
 }

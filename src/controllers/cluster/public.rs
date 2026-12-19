@@ -4,15 +4,13 @@ use axum::{
     http::StatusCode,
     routing::get,
 };
-use loco_rs::{app::AppContext, bgworker::BackgroundWorker};
+use loco_rs::app::AppContext;
 
-use super::{ApiResult, get_cluster, list_clusters};
-use crate::models::cluster::{self, CreateCluster, UpdateCluster};
-use crate::views::cluster::{Cluster, ClusterSummary};
-use crate::workers::cluster::{
-    ClusterJobArgs, CreateCluster as CreateClusterJob, DeleteCluster as DeleteClusterJob,
-    UpdateCluster as UpdateClusterJob,
+use super::{
+    ApiResult, create_cluster, delete_cluster, get_cluster, list_clusters, update_cluster,
 };
+use crate::models::cluster::{CreateCluster, UpdateCluster};
+use crate::views::cluster::{Cluster, ClusterSummary};
 
 pub(crate) fn routes() -> Router<AppContext> {
     Router::new()
@@ -35,8 +33,7 @@ async fn create(
     State(ctx): State<AppContext>,
     input: Result<Json<CreateCluster>, JsonRejection>,
 ) -> ApiResult<(StatusCode, Json<Cluster>)> {
-    let model = cluster::create(&ctx.db, input?.0).await?;
-    CreateClusterJob::perform_later(&ctx, ClusterJobArgs::from(&model)).await?;
+    let model = create_cluster(&ctx, input?.0).await?;
     Ok((StatusCode::CREATED, Json(model.into())))
 }
 
@@ -45,15 +42,11 @@ async fn update(
     Path(id): Path<String>,
     input: Result<Json<UpdateCluster>, JsonRejection>,
 ) -> ApiResult<Json<Cluster>> {
-    let (new_model, previous_model) = cluster::update(&ctx.db, &id, input?.0).await?;
-    if let Some(previous_model) = previous_model {
-        UpdateClusterJob::perform_later(&ctx, ClusterJobArgs::from(&previous_model)).await?;
-    }
+    let new_model = update_cluster(&ctx, &id, input?.0).await?;
     Ok(Json(new_model.into()))
 }
 
 async fn delete(State(ctx): State<AppContext>, Path(id): Path<String>) -> ApiResult<StatusCode> {
-    let model = cluster::delete(&ctx.db, &id).await?;
-    DeleteClusterJob::perform_later(&ctx, ClusterJobArgs::from(&model)).await?;
+    delete_cluster(&ctx, &id).await?;
     Ok(StatusCode::NO_CONTENT)
 }

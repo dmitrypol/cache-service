@@ -1,0 +1,22 @@
+{% extends "console.html" %}
+{% import "components.html" as ui %}
+{% block title %}{% if internal %}Operator console{% else %}Console{% endif %}{% endblock title %}
+{% block content %}
+{% if internal %}
+{{ ui::heading(title="Operator console") }}
+{% else %}
+{{ ui::heading(title="Console") }}
+{% endif %}
+<div class="row g-3">
+  <div class="col-sm-6 col-lg-4">
+    <section class="panel panel-content position-relative h-100">
+      <h2 class="h5 mb-2">
+        <a class="stretched-link link-offset-2" href="{{ console_url }}/clusters">Clusters</a>
+      </h2>
+      <p class="text-body-secondary mb-0">
+        {% if internal %}Inspect clusters and update lifecycle state.{% else %}View and manage cache clusters.{% endif %}
+      </p>
+    </section>
+  </div>
+</div>
+{% endblock content %}

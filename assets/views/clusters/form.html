@@ -1,0 +1,49 @@
+{% extends "console.html" %}
+{% import "components.html" as ui %}
+{% block title %}{% if editing %}Edit cluster{% else %}Create cluster{% endif %}{% endblock title %}
+{% block content %}
+{% set heading = "Create cluster" %}
+{% set submit = heading %}
+{% set target = clusters_url %}
+{% set back_label = "Clusters" %}
+{% set back_url = target %}
+{% if editing %}
+  {% set heading = "Edit cluster" %}
+  {% set submit = "Save changes" %}
+  {% set back_url = target ~ "/" ~ cluster.cluster_id %}
+  {% set back_label = "Cluster details" %}
+  {% set target = back_url ~ "/edit" %}
+{% endif %}
+{{ ui::heading(title=heading, back_url=back_url, back_label=back_label) }}
+<form class="panel panel-content" action="{{ target }}" method="post">
+  <div class="row g-4">
+    <div class="col-12">
+      <label class="form-label fw-semibold" for="display_name">Name</label>
+      <input class="form-control" id="display_name" name="display_name"
+             value="{{ cluster.display_name }}" required>
+    </div>
+    <div class="col-md-6">
+      {{ ui::select(name="software_version", label="Version",
+                   options=versions, current=cluster.software_version) }}
+    </div>
+    <div class="col-md-6">
+      {% if editing %}
+      <label class="form-label fw-semibold" for="cluster_mode">Mode</label>
+      <input class="form-control" id="cluster_mode" value="{{ cluster.cluster_mode }}" readonly>
+      {% else %}
+      {{ ui::select(name="cluster_mode", label="Mode", options=modes, current=cluster.cluster_mode) }}
+      {% endif %}
+    </div>
+    {{ ui::number(name="node_memory_in_gbs", label="GB per node",
+                 value=cluster.node_memory_in_gbs, min=2, max=500) }}
+    {{ ui::number(name="node_count", label="Nodes", value=cluster.node_count,
+                 min=1, max=5, help="Nodes per shard for sharded clusters.") }}
+    {{ ui::number(name="shard_count", label="Shards", value=cluster.shard_count,
+                 min=0, max=25, help="Use zero for nonsharded or an odd number from 3 to 25.") }}
+  </div>
+  <div class="d-flex gap-2 border-top mt-4 pt-4">
+    <button type="submit" class="btn btn-primary">{{ submit }}</button>
+    <a class="btn btn-outline-secondary" href="{{ back_url }}">Cancel</a>
+  </div>
+</form>
+{% endblock content %}

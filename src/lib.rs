@@ -4,7 +4,7 @@ mod migration;
 mod models;
 mod openapi;
 mod tasks;
-mod ui;
+mod tooling;
 mod views;
 mod workers;
 
@@ -41,13 +41,11 @@ impl Hooks for App {
     }
 
     async fn before_routes(_: &AppContext) -> Result<Router<AppContext>> {
-        Ok(Router::new()
-            .nest("/api", controllers::cluster::public_routes())
-            .nest("/internal-api", controllers::cluster::internal_routes()))
+        controllers::routes()
     }
 
     async fn after_routes(router: Router, ctx: &AppContext) -> Result<Router> {
-        ui::mount(router, ctx).await
+        tooling::mount(router, ctx).await
     }
 
     async fn after_context(ctx: AppContext) -> Result<AppContext> {

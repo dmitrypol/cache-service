@@ -1,0 +1,47 @@
+{% macro heading(title, back_url="", back_label="Clusters", action_url="", action_label="") %}
+{% if back_url %}
+<a class="d-inline-block mb-3 small link-offset-2" href="{{ back_url }}">← {{ back_label }}</a>
+{% endif %}
+<div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+  <h1 class="page-heading h2 fw-bold mb-0">{{ title }}</h1>
+  {% if action_url %}<a class="btn btn-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>
+{% endmacro heading %}
+
+{% macro status(state) %}
+{% if state == "ACTIVE" %}{% set tone = "success" %}
+{% elif state == "FAILED" %}{% set tone = "danger" %}
+{% elif state == "DELETED" %}{% set tone = "secondary" %}
+{% else %}{% set tone = "warning" %}
+{% endif %}
+<span class="badge rounded-pill text-{{ tone }}-emphasis bg-{{ tone }}-subtle
+             d-inline-flex align-items-center gap-2 px-2 py-2">
+  <span class="status-dot" aria-hidden="true"></span>{{ state }}
+</span>
+{% endmacro status %}
+
+{% macro field(label, value, wide=false, mono=false) %}
+<div{% if wide %} class="detail-wide"{% endif %}>
+  <dt>{{ label }}</dt>
+  <dd{% if mono %} class="font-monospace small"{% endif %}>{{ value }}</dd>
+</div>
+{% endmacro field %}
+
+{% macro select(name, label, options, current) %}
+<label class="form-label fw-semibold" for="{{ name }}">{{ label }}</label>
+<select class="form-select" id="{{ name }}" name="{{ name }}">
+  {% for option in options %}
+  <option value="{{ option }}"{% if option == current %} selected{% endif %}>{{ option }}</option>
+  {% endfor %}
+</select>
+{% endmacro select %}
+
+{% macro number(name, label, value, min, max, help="") %}
+<div class="col-md-4">
+  <label class="form-label fw-semibold" for="{{ name }}">{{ label }}</label>
+  <input class="form-control" type="number" id="{{ name }}" name="{{ name }}"
+         value="{{ value }}" min="{{ min }}" max="{{ max }}" required
+         {% if help %}aria-describedby="{{ name }}_help"{% endif %}>
+  {% if help %}<div class="form-text" id="{{ name }}_help">{{ help }}</div>{% endif %}
+</div>
+{% endmacro number %}

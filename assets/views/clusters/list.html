@@ -1,0 +1,49 @@
+{% extends "console.html" %}
+{% import "components.html" as ui %}
+{% block content %}
+{% if internal %}
+{{ ui::heading(title="Clusters") }}
+{% else %}
+{{ ui::heading(title="Clusters", action_url=clusters_url ~ "/new", action_label="Create cluster") }}
+{% endif %}
+<div class="panel overflow-hidden">
+  {% if clusters | length > 0 %}
+  <div class="table-responsive">
+    <table class="table cluster-table table-hover align-middle mb-0">
+      <caption class="visually-hidden">Cluster configuration and lifecycle state</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="ps-4 py-3">Name</th>
+          <th scope="col">Status</th>
+          <th scope="col">Version</th>
+          <th scope="col">Mode</th>
+          <th scope="col">GB per node</th>
+          <th scope="col">Nodes¹</th>
+          <th scope="col">Shards</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cluster in clusters %}
+        <tr>
+          <th scope="row" class="ps-4 py-3">
+            <a class="link-offset-2" href="{{ clusters_url }}/{{ cluster.cluster_id }}">{{ cluster.display_name }}</a>
+          </th>
+          <td>{{ ui::status(state=cluster.lifecycle_state) }}</td>
+          <td class="text-nowrap">{{ cluster.software_version }}</td>
+          <td>{{ cluster.cluster_mode }}</td>
+          <td>{{ cluster.node_memory_in_gbs }}</td>
+          <td>{{ cluster.node_count }}</td>
+          <td>{{ cluster.shard_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="panel-content mb-0 text-body-secondary text-center">No clusters yet.</p>
+  {% endif %}
+</div>
+{% if clusters | length > 0 %}
+<p class="small text-body-secondary mt-3">¹ Nodes per shard for sharded clusters.</p>
+{% endif %}
+{% endblock content %}

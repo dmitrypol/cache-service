@@ -25,8 +25,10 @@ cargo run --locked -- scheduler
 All three processes use `data/cache-service.sqlite` by default. Set `CACHE_DATABASE_URL` to the
 same SQLite URL for each process to use a different file. The worker completes jobs in SQLite.
 
-- [Public Swagger UI](http://localhost:5150/ui)
-- [Internal Swagger UI](http://localhost:5150/internal-ui)
+- [Console](http://localhost:5150/console)
+- [Operator console](http://localhost:5150/internal-console)
+- [Public Swagger](http://localhost:5150/swagger)
+- [Internal Swagger](http://localhost:5150/internal-swagger)
 - [Read-only SQLite viewer](http://localhost:5150/sql-viewer)
 
 ### Demo seed data

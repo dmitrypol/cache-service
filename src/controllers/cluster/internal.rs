@@ -14,7 +14,7 @@ use crate::views::cluster::{Cluster, ClusterSummary};
 #[derive(Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ChangeLifecycleState {
-    lifecycle_state: LifecycleState,
+    pub(super) lifecycle_state: LifecycleState,
 }
 
 pub(crate) fn routes() -> Router<AppContext> {

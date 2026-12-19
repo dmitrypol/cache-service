@@ -56,7 +56,7 @@ impl LifecycleState {
         machine::Impl::transition(&self, event)
     }
 
-    pub(super) fn allows(self, target: Self) -> bool {
+    pub(crate) fn allows(self, target: Self) -> bool {
         Event::iter().any(|event| self.next(&event) == Some(target))
     }
 }

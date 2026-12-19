@@ -1,0 +1,12 @@
+{% extends "console.html" %}
+{% block title %}Request error{% endblock title %}
+{% block content %}
+<section class="panel panel-content">
+  <h1 class="page-heading h2 fw-bold">Request error ({{ status }})</h1>
+  <p>{{ message }}</p>
+  <div class="d-flex flex-wrap gap-3">
+    <a class="link-offset-2" href="/console">Public console</a>
+    <a class="link-offset-2" href="/internal-console">Operator console</a>
+  </div>
+</section>
+{% endblock content %}

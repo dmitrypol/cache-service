@@ -584,6 +584,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "tempfile",
+ "tera",
  "tokio",
  "utoipa",
  "utoipa-swagger-ui",

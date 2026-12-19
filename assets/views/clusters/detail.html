@@ -1,0 +1,67 @@
+{% extends "console.html" %}
+{% import "components.html" as ui %}
+{% block title %}{{ cluster.display_name }}{% endblock title %}
+{% block content %}
+{% set cluster_url = clusters_url ~ "/" ~ cluster.cluster_id %}
+{% if not internal and cluster.lifecycle_state == "ACTIVE" %}
+{{ ui::heading(title=cluster.display_name, back_url=clusters_url,
+              action_url=cluster_url ~ "/edit", action_label="Edit") }}
+{% else %}
+{{ ui::heading(title=cluster.display_name, back_url=clusters_url) }}
+{% endif %}
+<section class="panel panel-content" aria-label="Cluster details">
+  <dl class="details-grid mb-0">
+    <div class="detail-wide pb-3 border-bottom">
+      <dt>Status</dt>
+      <dd class="d-flex flex-wrap align-items-center gap-3">
+        {{ ui::status(state=cluster.lifecycle_state) }}
+        {% if cluster.lifecycle_state == "CREATING" or cluster.lifecycle_state == "UPDATING"
+              or cluster.lifecycle_state == "DELETING" %}
+        <a class="small link-offset-2" href="{{ cluster_url }}">Refresh status</a>
+        {% endif %}
+      </dd>
+    </div>
+    {% if cluster.lifecycle_details is defined %}
+    {{ ui::field(label="Details", value=cluster.lifecycle_details, wide=true) }}
+    {% endif %}
+    {{ ui::field(label="Cluster ID", value=cluster.cluster_id, wide=true, mono=true) }}
+    {{ ui::field(label="Version", value=cluster.software_version) }}
+    {{ ui::field(label="Mode", value=cluster.cluster_mode) }}
+    {{ ui::field(label="Memory per node", value=cluster.node_memory_in_gbs ~ " GB") }}
+    {% if cluster.cluster_mode == "sharded" %}{% set nodes_label = "Nodes per shard" %}
+    {% else %}{% set nodes_label = "Nodes" %}{% endif %}
+    {{ ui::field(label=nodes_label, value=cluster.node_count) }}
+    {{ ui::field(label="Shards", value=cluster.shard_count) }}
+    {{ ui::field(label="Created", value=cluster.time_created) }}
+    {{ ui::field(label="Updated", value=cluster.time_updated) }}
+  </dl>
+</section>
+{% if internal and lifecycle_targets | length > 0 %}
+<section class="panel panel-content mt-4" aria-labelledby="change-state-title">
+  <h2 id="change-state-title" class="h5 mb-3">Change lifecycle state</h2>
+  <form method="post" action="{{ change_state_url }}" class="row g-3 align-items-end">
+    <div class="col-sm-auto">
+      <label class="form-label" for="lifecycle_state">New state</label>
+      <select class="form-select" id="lifecycle_state" name="lifecycle_state" required>
+        <option value="" selected disabled>Select a state</option>
+        {% for state in lifecycle_targets %}
+        <option value="{{ state }}">{{ state }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-auto">
+      <button class="btn btn-primary" type="submit">Update state</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% if not internal and cluster.lifecycle_state == "ACTIVE" %}
+<details class="mt-4">
+  <summary class="btn btn-outline-danger">Delete</summary>
+  <form class="panel panel-content mt-2" method="post" action="/console/clusters/{{ cluster.cluster_id }}/delete">
+    <p>Delete <strong>{{ cluster.display_name }}</strong>?</p>
+    <button class="btn btn-danger" type="submit">Delete cluster</button>
+  </form>
+</details>
+{% endif %}
+{% endblock content %}

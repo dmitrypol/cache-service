@@ -1,3 +1,5 @@
+//! Route setup for Swagger and the SQLite viewer.
+
 use std::{net::SocketAddr, str::FromStr};
 
 use axum::{
@@ -16,9 +18,10 @@ use crate::openapi::{internal_spec, public_spec};
 
 pub(crate) async fn mount(router: Router, ctx: &AppContext) -> Result<Router> {
     let router = router
-        .merge(SwaggerUi::new("/ui").url("/api-docs/openapi.json", public_spec()))
+        .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", public_spec()))
         .merge(
-            SwaggerUi::new("/internal-ui").url("/api-docs/internal-openapi.json", internal_spec()),
+            SwaggerUi::new("/internal-swagger")
+                .url("/api-docs/internal-openapi.json", internal_spec()),
         );
 
     if ctx.environment != Environment::Development || !local_binding(&ctx.config.server.binding) {

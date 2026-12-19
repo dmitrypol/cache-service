@@ -89,6 +89,26 @@ As a resource model grows, use focused submodules within that resource’s model
 - `validation` checks proposed settings using the [model validation policy](#model-validation).
 - `lifecycle` uses `rust-fsm` to enforce [allowed transitions](#lifecycle-transition-validation).
 
+## Console and API separation
+
+Keep JSON endpoints in each resource’s `public.rs` and `internal.rs`. Put browser pages and
+form handlers in the resource’s `console.rs`. Both interfaces call the same resource operations
+for reads, validation, persistence, and job enqueueing.
+
+| Audience | JSON API prefix | Console home |
+| --- | --- | --- |
+| Public | `/api` | [Public console](http://localhost:5150/console) |
+| Operator | `/internal-api` | [Operator console](http://localhost:5150/internal-console) |
+
+For a resource such as Backups, add its routes to the appropriate groups in
+[`src/controllers/mod.rs`](../../src/controllers/mod.rs). Reuse the console mount, Tera renderer,
+and HTML error handling in [`src/controllers/console.rs`](../../src/controllers/console.rs).
+Put resource templates under `assets/views/<resource>/`, extend the shared console layout, and add
+a link for each supported audience to the [landing page](../../assets/views/console_home.html).
+
+The operator cluster detail page offers the next states allowed by the model. Submitting the form
+uses the same lifecycle transition operation as the internal JSON API.
+
 ## Swagger
 
 Use `utoipa` to generate two OpenAPI documents from endpoint annotations and shared request
@@ -98,9 +118,10 @@ In Loco’s `after_routes` hook, mount two `utoipa-swagger-ui` instances on
 the same Axum server. Each UI loads only its own document, and **Try it out** calls only
 the routes in that document.
 
-- Public controllers use [http://localhost:5150/ui](http://localhost:5150/ui)
+- Public controllers use [http://localhost:5150/swagger](http://localhost:5150/swagger)
   with `/api-docs/openapi.json`.
-- Internal controllers use [http://localhost:5150/internal-ui](http://localhost:5150/internal-ui)
+- Internal controllers use
+  [http://localhost:5150/internal-swagger](http://localhost:5150/internal-swagger)
   with `/api-docs/internal-openapi.json`. Include only routes under `/internal-api`, such as
   the [internal Cluster routes](internal-api/cluster.md#routes).
 
@@ -111,10 +132,11 @@ HTTP 204 with no body.
 
 To verify the Cluster integration, use **Try it out** in each UI.
 
-1. In `/ui`, submit the Create example. Expect HTTP 201, then use the returned `cluster_id` in Get.
+1. In `/swagger`, submit the Create example. Expect HTTP 201, then use the returned
+   `cluster_id` in Get.
    Confirm HTTP 200 and the same cluster ID.
 2. Repeat the sharded Create request without `shard_count`. Expect HTTP 400.
-3. In `/internal-ui`, run List and Get. Confirm both requests use the `/internal-api` prefix.
+3. In `/internal-swagger`, run List and Get. Confirm both use the `/internal-api` prefix.
 
 ## Operator tooling
 
